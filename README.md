@@ -90,6 +90,46 @@ Then open **http://localhost:5173**.
 
 ---
 
+## Production deployment
+
+The repository includes a Docker Compose stack for Coolify:
+
+- `frontend`: builds the Vue app and serves it with Nginx
+- `backend`: runs FastAPI/Socket.IO on port 8000 and applies Alembic migrations on startup
+- `db`: PostgreSQL 16 with a persistent `postgres_data` volume
+
+In Coolify, create a Docker Compose application from the GitHub repository and route
+`https://moonfall.mahl.ovh` to the `frontend` service on port `80`.
+
+Set these environment variables in Coolify:
+
+```bash
+JWT_SECRET=<generate-a-long-random-secret>
+POSTGRES_PASSWORD=<generate-a-strong-db-password>
+POSTGRES_DB=moonfall
+POSTGRES_USER=postgres
+FRONTEND_ORIGIN=https://moonfall.mahl.ovh
+```
+
+`VITE_API_URL` can be left unset for production; the frontend will use the current
+origin, and Nginx proxies API and Socket.IO traffic to the backend.
+
+### GitHub Actions deployment
+
+The workflow in `.github/workflows/deploy.yml` runs backend import checks, builds the
+frontend, builds Docker images, and deploys on pushes to `main` by calling a Coolify
+webhook.
+
+Add this GitHub repository secret:
+
+```bash
+COOLIFY_WEBHOOK_URL=<your Coolify deploy webhook URL>
+```
+
+Pull requests run CI only. Pushes to `main` run CI and then trigger Coolify.
+
+---
+
 ## How to play
 
 1. **Register / log in** on the home screen.
