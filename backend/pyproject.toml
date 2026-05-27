@@ -1,0 +1,8 @@
+[project]
+name = "moonfall-backend"
+version = "0.1.0"
+description = "Moonfall — LLM social deduction game backend"
+requires-python = ">=3.11"
+
+[tool.setuptools]
+packages = ["app"]
